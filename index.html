@@ -88,30 +88,26 @@
 <script>
   const unavailable = document.querySelector('dialog');
   for (const link of document.querySelectorAll('a[href="https://calc.vzuh-tipografia.ru/"]')) {
-    link.addEventListener('click', event => {
+    link.addEventListener('click', async event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (link.ariaBusy === 'true') return;
       const label = link.textContent;
       link.ariaBusy = 'true';
       link.textContent = 'Проверяем связь…';
-      const probe = new Image();
-      const timer = setTimeout(fail, 6000);
-      function fail() {
-        clearTimeout(timer);
-        probe.onload = probe.onerror = null;
-        link.ariaBusy = 'false';
-        link.textContent = label;
-        unavailable.showModal();
-      }
-      probe.onerror = fail;
-      probe.onload = () => {
-        clearTimeout(timer);
-        link.ariaBusy = 'false';
-        link.textContent = label;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch(link.href + 'api/catalog/', { signal: controller.signal });
+        if (!response.ok || !(await response.json()).services?.length) throw new Error();
         location.assign(link.href);
-      };
-      probe.src = link.href + 'favicon.svg?t=' + Date.now();
+      } catch {
+        unavailable.showModal();
+      } finally {
+        clearTimeout(timer);
+        link.ariaBusy = 'false';
+        link.textContent = label;
+      }
     });
   }
 </script>
