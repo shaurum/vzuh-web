@@ -69,6 +69,10 @@ footer>div{align-items:flex-start;flex-wrap:wrap}
 footer a,footer p{margin-top:8px}
 footer b{font-size:20px}
 small{margin-top:22px}
+dialog{max-width:min(440px,92%);padding:30px;border:2px solid var(--gold);border-radius:26px;background:var(--paper);text-align:center}
+dialog::backdrop{background:#16090980}
+dialog p{margin:18px 0}
+dialog button{margin-top:18px;background:none;border:none;text-decoration:underline;font:inherit;cursor:pointer}
 @media(max-width:980px){
   header{flex-wrap:wrap}
   nav{order:3;justify-content:center;width:100%}

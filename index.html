@@ -79,5 +79,41 @@
   </div>
   <small>© 2024–2026 «Вжух». Все права защищены.</small>
 </footer>
+<dialog aria-labelledby="offline">
+  <h3 id="offline">Калькулятор пока не отвечает</h3>
+  <p>Напишите нам в Telegram, что хотите напечатать, укажите формат и тираж. Менеджер рассчитает стоимость.</p>
+  <a class="btn" href="https://t.me/VZUH_typography_bot">Запросить расчёт</a>
+  <form method="dialog"><button>Закрыть</button></form>
+</dialog>
+<script>
+  const unavailable = document.querySelector('dialog');
+  for (const link of document.querySelectorAll('a[href="https://calc.vzuh-tipografia.ru/"]')) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (link.ariaBusy === 'true') return;
+      const label = link.textContent;
+      link.ariaBusy = 'true';
+      link.textContent = 'Проверяем связь…';
+      const probe = new Image();
+      const timer = setTimeout(fail, 6000);
+      function fail() {
+        clearTimeout(timer);
+        probe.onload = probe.onerror = null;
+        link.ariaBusy = 'false';
+        link.textContent = label;
+        unavailable.showModal();
+      }
+      probe.onerror = fail;
+      probe.onload = () => {
+        clearTimeout(timer);
+        link.ariaBusy = 'false';
+        link.textContent = label;
+        location.assign(link.href);
+      };
+      probe.src = link.href + 'favicon.svg?t=' + Date.now();
+    });
+  }
+</script>
 </body>
 </html>
